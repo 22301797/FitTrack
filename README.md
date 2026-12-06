@@ -15,6 +15,15 @@ It answers one question quickly: *"What weight and reps did I use last time?"*
 - **Safe input**: wrong input gets a friendly message instead of a crash
 - **Modern dark look**: rounded cards, lime accent, dark title bar
 
+## Try it (no install needed)
+
+1. Download **FitTrack-Windows.zip** from the [latest release](https://github.com/22301797/FitTrack/releases/latest).
+2. Unzip it, and double-click **FitTrack.exe**. It works on Windows 10 and 11, with nothing else to install.
+3. If Windows shows *"Windows protected your PC"*, click **More info**, then **Run anyway**.
+   (This appears for any new app that is not signed with a paid certificate.)
+
+Your data is saved in `fittrack.db`, next to `FitTrack.exe`.
+
 ## Screenshots
 
 **Workout history**: every workout, newest first
@@ -31,7 +40,7 @@ It answers one question quickly: *"What weight and reps did I use last time?"*
 
 _The screenshots use sample data._
 
-## How to install and run
+## How to build and run from the code
 
 **You need:**
 - Windows 10 or 11
