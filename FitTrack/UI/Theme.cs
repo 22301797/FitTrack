@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 
 namespace FitTrack
 {
@@ -20,6 +21,17 @@ namespace FitTrack
         public static readonly Color AccentHover = Color.FromArgb(216, 248, 110);
         public static readonly Color AccentText = Color.FromArgb(14, 18, 10);    // dark text on lime
         public static readonly Color SelectedRow = Color.FromArgb(36, 46, 22);
+
+        // Windows function that changes how a window's title bar looks.
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
+        // Makes the title bar of a window dark (works on Windows 10 and 11, ignored on older Windows).
+        public static void UseDarkTitleBar(Form form)
+        {
+            int on = 1;
+            DwmSetWindowAttribute(form.Handle, 20, ref on, sizeof(int));   // 20 = "use dark mode"
+        }
 
         // Builds a rectangle shape with rounded corners. Every rounded control uses it.
         public static GraphicsPath RoundedRectangle(Rectangle box, int radius)

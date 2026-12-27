@@ -15,7 +15,12 @@ It answers one question quickly: *"What weight and reps did I use last time?"*
 - **Safe input**: wrong input gets a friendly message instead of a crash
 - **Modern dark look**: rounded cards, lime accent, dark title bar
 
-## Try it (no install needed)
+## Try it online (nothing to download)
+
+Open **https://22301797.github.io/FitTrack/** in any browser, on a computer or a phone.
+This web version has the same features and look. Your data is saved in your own browser.
+
+## Try the Windows app (no install needed)
 
 1. Download **FitTrack-Windows.zip** from the [latest release](https://github.com/22301797/FitTrack/releases/latest).
 2. Unzip it, and double-click **FitTrack.exe**. It works on Windows 10 and 11, with nothing else to install.
@@ -44,13 +49,13 @@ _The screenshots use sample data._
 
 **You need:**
 - Windows 10 or 11
-- [Visual Studio 2026](https://visualstudio.microsoft.com/) with the **.NET desktop development** workload
+- [Visual Studio 2022 or 2026](https://visualstudio.microsoft.com/) with the **.NET desktop development** workload
   (a *workload* is a package of tools that Visual Studio installs together)
-- .NET 10 SDK (installed with the workload)
+- .NET 8 SDK or newer (installed with the workload)
 
 **Steps:**
 1. Download or clone this repository.
-2. Open `FitTrack.sln` in Visual Studio 2026.
+2. Open `FitTrack.sln` in Visual Studio.
 3. Press **F5** (or the green **Start** button).
    Visual Studio downloads the one NuGet package automatically the first time.
 
@@ -104,7 +109,7 @@ SQLite, one local file (`fittrack.db`), two tables:
 
 ## Built with
 
-- C# and Windows Forms (.NET 10)
+- C# and Windows Forms (.NET 8)
 - SQLite through [Microsoft.Data.Sqlite](https://www.nuget.org/packages/Microsoft.Data.Sqlite)
 
 ## Future ideas

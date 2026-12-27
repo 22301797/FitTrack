@@ -73,20 +73,20 @@ The full code is in the `FitTrack/` folder. Every file is ready to use as it is.
 
 ---
 
-## 3. Visual Studio 2026 steps
+## 3. Visual Studio steps (2022 or 2026)
 
 ### Option A: open the finished project (fastest)
-1. Open Visual Studio 2026 and choose **Open a project or solution**.
+1. Open Visual Studio and choose **Open a project or solution**.
 2. Pick `FitTrack.sln` in this folder.
 3. Press **F5**. The NuGet package downloads automatically and the window opens.
 
 ### Option B: build it yourself from zero (best for learning)
 
 **Step 1: create the project**
-1. Open Visual Studio 2026 and choose **Create a new project**.
+1. Open Visual Studio and choose **Create a new project**.
 2. Search for **Windows Forms App** (the C# one, *not* ".NET Framework") and click **Next**.
 3. Project name: `FitTrack`. Pick a location and click **Next**.
-4. Framework: **.NET 10.0 (Long Term Support)**. Click **Create**.
+4. Framework: **.NET 8.0 (Long Term Support)**. Click **Create**.
 
 **Step 2: add the SQLite package**
 1. In **Solution Explorer** (the file list on the right), right-click the **FitTrack** project and choose **Manage NuGet Packages...**
@@ -151,10 +151,10 @@ Inside the left card are two plain **Panel**s at the same place (1, 152). Only o
 | dgvBodyWeights | CellClick, DataBindingComplete | dgvBodyWeights_CellClick, dgvBodyWeights_DataBindingComplete |
 
 **Step 5: Program.cs**
-Replace `Program.cs` with the file from this folder. It turns on dark mode (dark title bar, scrollbars and calendar), opens `MainForm`, and adds the safety net for unexpected errors.
+Replace `Program.cs` with the file from this folder. It opens `MainForm` and adds the safety net for unexpected errors. (The dark title bar is set in `MainForm` with `Theme.UseDarkTitleBar`.)
 
 **Step 6: run it**
-Press **F5**. On the first run, `fittrack.db` appears in `FitTrack\bin\Debug\net10.0-windows\`.
+Press **F5**. On the first run, `fittrack.db` appears in `FitTrack\bin\Debug\net8.0-windows\`.
 
 ---
 

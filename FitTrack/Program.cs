@@ -8,12 +8,6 @@ namespace FitTrack
         {
             ApplicationConfiguration.Initialize();
 
-            // Dark title bar, scrollbars and calendar pop-up, to match the dark design.
-            // (Microsoft still marks this as "experimental", so we hide that warning.)
-#pragma warning disable WFO5001
-            Application.SetColorMode(SystemColorMode.Dark);
-#pragma warning restore WFO5001
-
             // If something unexpected goes wrong, show a message instead of crashing the app.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += ShowUnexpectedError;

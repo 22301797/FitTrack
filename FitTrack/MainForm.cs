@@ -15,6 +15,7 @@ namespace FitTrack
             InitializeComponent();
             Theme.StyleGrid(dgvWorkouts);
             Theme.StyleGrid(dgvBodyWeights);
+            Theme.UseDarkTitleBar(this);
         }
 
         // Runs once when the window opens: make sure the tables exist, then fill both tables on screen.

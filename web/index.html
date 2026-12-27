@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitTrack - Workout and Weight Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='11' fill='%23c8f23a'/%3E%3Cg fill='%230e120a'%3E%3Crect x='8' y='15' width='4' height='14' rx='1.5'/%3E%3Crect x='13' y='12' width='5' height='20' rx='1.5'/%3E%3Crect x='18' y='20' width='8' height='4'/%3E%3Crect x='26' y='12' width='5' height='20' rx='1.5'/%3E%3Crect x='32' y='15' width='4' height='14' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  /* All colors in one place (same as the desktop app's Theme.cs) */
+  :root {
+    --bg: #0b0f0c; --card: #121714; --card-alt: #151b17; --input: #161c18;
+    --chip: #1a201c; --chip-hover: #242c26; --border: #262e28; --border-strong: #343e36;
+    --text: #eaefeb; --muted: #8e9a91; --accent: #c8f23a; --accent-hover: #d8f86e;
+    --accent-text: #0e120a; --selected: #242e16;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text); color-scheme: dark;
+    font: 15px "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .app { display: flex; gap: 16px; padding: 16px; min-height: 100%; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+
+  /* Left side: inputs */
+  .sidebar { width: 320px; flex-shrink: 0; padding: 20px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .brand h1 { font-size: 19px; margin: 0; }
+  .brand small { color: var(--muted); font-size: 12.5px; }
+  .brand small::before { content: "\25CF"; color: var(--accent); font-size: 9px; margin-right: 6px; vertical-align: 2px; }
+  .logo { width: 44px; height: 44px; flex-shrink: 0; }
+  .section { color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: .3px; margin: 14px 0 8px; }
+  label { display: block; color: var(--muted); font-size: 13px; margin: 10px 0 6px; }
+  input {
+    width: 100%; height: 36px; padding: 0 12px; border-radius: 10px;
+    background: var(--input); border: 1px solid var(--border); color: var(--text);
+    font: inherit; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  input::placeholder { color: #5d6860; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+
+  /* Round buttons */
+  button {
+    height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    background: var(--chip); color: var(--text); border: 1px solid var(--border-strong);
+    font: inherit; font-size: 14px;
+  }
+  button:hover { background: var(--chip-hover); }
+  button.primary, button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover, button.active:hover { background: var(--accent-hover); }
+  button.ghost { background: transparent; border-radius: 10px; height: 36px; }
+  .buttons { margin-top: 14px; }
+  .buttons + .buttons { margin-top: 8px; }
+  .info {
+    margin-top: 16px; padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: 12px;
+    font-size: 13px; color: var(--muted); white-space: pre-line;
+  }
+  .info b { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .info.has-result #lastTime { color: var(--text); }
+
+  /* Right side: the table */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .main-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  .main-head h2 { font-size: 16px; margin: 0; }
+  .main-head small { color: var(--muted); font-size: 12.5px; }
+  .main-head .spacer { flex: 1; }
+  .table-wrap { flex: 1; overflow: auto; padding: 8px 20px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13.5px; padding: 14px 14px; }
+  td { padding: 11px 14px; border-top: 1px solid var(--border); }
+  tbody tr { cursor: pointer; }
+  tbody tr:nth-child(even) { background: var(--card-alt); }
+  tbody tr:hover { background: var(--chip-hover); }
+  tbody tr.selected { background: var(--selected); }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  .footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 14px; }
+  .hidden { display: none !important; }
+
+  /* Phones: put the table under the inputs */
+  @media (max-width: 760px) {
+    .app { flex-direction: column; padding: 10px; gap: 10px; }
+    .sidebar { width: 100%; }
+    .main { min-height: 420px; }
+    th, td { padding: 10px 8px; font-size: 13.5px; }
+    .table-wrap { padding: 4px 8px; }
+    #btnNewWorkout { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LEFT CARD -->
+  <div class="card sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#c8f23a"/><g fill="#0e120a"><rect x="8" y="15" width="4" height="14" rx="1.5"/><rect x="13" y="12" width="5" height="20" rx="1.5"/><rect x="18" y="20" width="8" height="4"/><rect x="26" y="12" width="5" height="20" rx="1.5"/><rect x="32" y="15" width="4" height="14" rx="1.5"/></g></svg>
+      <div><h1>FitTrack</h1><small>Runs in your browser</small></div>
+    </div>
+
+    <div class="section">VIEW</div>
+    <div class="row" style="flex: 0">
+      <button id="btnShowWorkouts" class="active" style="flex:0 0 auto">Workouts</button>
+      <button id="btnShowBodyWeight" style="flex:0 0 auto">Body weight</button>
+    </div>
+
+    <!-- Workout inputs -->
+    <div id="workoutInputs">
+      <div class="section">ADD A WORKOUT</div>
+      <label for="txtWorkoutName">Workout name</label>
+      <input id="txtWorkoutName" placeholder="e.g. Dumbbell bench press" maxlength="100">
+      <label for="dtpWorkoutDate">Date</label>
+      <input id="dtpWorkoutDate" type="date">
+      <div class="row">
+        <div><label for="txtSets">Sets</label><input id="txtSets" inputmode="numeric"></div>
+        <div><label for="txtReps">Reps</label><input id="txtReps" inputmode="numeric"></div>
+        <div><label for="txtWeight">Weight (kg)</label><input id="txtWeight" inputmode="decimal"></div>
+      </div>
+      <div class="row buttons">
+        <button id="btnAdd" class="primary">Add</button>
+        <button id="btnEdit">Edit</button>
+        <button id="btnDelete">Delete</button>
+      </div>
+      <div class="row buttons"><button id="btnClear">Clear form</button></div>
+
+      <div class="section">SEARCH HISTORY</div>
+      <input id="txtSearch" placeholder="Workout name, e.g. bench">
+      <div class="row buttons">
+        <button id="btnSearch">Search</button>
+        <button id="btnShowAll">Show all</button>
+      </div>
+      <div class="info" id="lastTimeCard"><b>LAST TIME</b><span id="lastTime"></span></div>
+    </div>
+
+    <!-- Body-weight inputs -->
+    <div id="bodyInputs" class="hidden">
+      <div class="section">LOG BODY WEIGHT</div>
+      <label for="dtpBodyDate">Date</label>
+      <input id="dtpBodyDate" type="date">
+      <label for="txtBodyWeight">Body weight (kg)</label>
+      <input id="txtBodyWeight" placeholder="e.g. 78.5" inputmode="decimal">
+      <div class="row buttons">
+        <button id="btnAddBodyWeight" class="primary">Add</button>
+        <button id="btnDeleteBodyWeight">Delete</button>
+      </div>
+      <div class="info"><b>TIP</b>Weigh yourself at the same time of day, for example every morning, so the numbers are fair to compare.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT CARD -->
+  <div class="card main">
+    <div class="main-head">
+      <svg class="logo" style="width:36px;height:36px" viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#c8f23a"/><g fill="#0e120a"><rect x="8" y="15" width="4" height="14" rx="1.5"/><rect x="13" y="12" width="5" height="20" rx="1.5"/><rect x="18" y="20" width="8" height="4"/><rect x="26" y="12" width="5" height="20" rx="1.5"/><rect x="32" y="15" width="4" height="14" rx="1.5"/></g></svg>
+      <div><h2 id="lblMainTitle">Workout history</h2><small id="lblMainSubtitle">Newest first · click a row to edit or delete</small></div>
+      <div class="spacer"></div>
+      <button id="btnNewWorkout" class="ghost">+&nbsp;&nbsp; New workout</button>
+    </div>
+    <div class="table-wrap">
+      <table id="tblWorkouts">
+        <thead><tr><th>Date</th><th>Workout</th><th>Sets</th><th>Reps</th><th>Weight (kg)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <table id="tblBodyWeights" class="hidden">
+        <thead><tr><th>Date</th><th>Body weight (kg)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="footer">Your data stays on this device, saved in this browser.</div>
+  </div>
+</div>
+
+<script>
+// ---------- Saving and loading (the browser's localStorage plays the role of the database) ----------
+
+// Reads a saved list, or an empty list the first time.
+function loadList(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch { return []; }
+}
+
+// Saves a list so it is still there after closing the page.
+function saveList(key, list) {
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+// Gives every new row its own number, like an AUTOINCREMENT Id.
+function nextId(list) {
+  return list.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+}
+
+// Newest first; for the same day, the one added last comes first.
+function newestFirst(a, b) {
+  return a.date === b.date ? b.id - a.id : (a.date < b.date ? 1 : -1);
+}
+
+let workouts = loadList("fittrack.workouts");
+let bodyWeights = loadList("fittrack.bodyWeights");
+let selectedWorkoutId = 0;
+let selectedBodyWeightId = 0;
+
+const $ = id => document.getElementById(id);
+
+// ---------- Small helpers ----------
+
+// Today's date as "yyyy-MM-dd" (local time).
+function today() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+// Turns "52.5" or "52,5" into a number, or null if it is not a number.
+function parseKg(text) {
+  text = text.trim().replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  return parseFloat(text);
+}
+
+// Turns "8" into 8, or null if it is not a whole number.
+function parseWhole(text) {
+  text = text.trim();
+  return /^\d+$/.test(text) ? parseInt(text, 10) : null;
+}
+
+// Makes text safe to put inside the table (so typed HTML is shown as plain text).
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ---------- Switching between the two views ----------
+
+// Shows either the workouts view or the body-weight view.
+function showView(showWorkouts) {
+  $("workoutInputs").classList.toggle("hidden", !showWorkouts);
+  $("tblWorkouts").classList.toggle("hidden", !showWorkouts);
+  $("btnNewWorkout").classList.toggle("hidden", !showWorkouts);
+  $("bodyInputs").classList.toggle("hidden", showWorkouts);
+  $("tblBodyWeights").classList.toggle("hidden", showWorkouts);
+  $("btnShowWorkouts").classList.toggle("active", showWorkouts);
+  $("btnShowBodyWeight").classList.toggle("active", !showWorkouts);
+  $("lblMainTitle").textContent = showWorkouts ? "Workout history" : "Body weight";
+  $("lblMainSubtitle").textContent = showWorkouts ? "Newest first · click a row to edit or delete" : "Newest first · click a row to delete";
+}
+
+// ---------- Workouts ----------
+
+// Fills the workouts table (using the search box), newest first.
+function loadWorkouts() {
+  const filter = $("txtSearch").value.trim();
+  const list = workouts
+    .filter(w => w.name.toLowerCase().includes(filter.toLowerCase()))
+    .sort(newestFirst);
+
+  const body = $("tblWorkouts").tBodies[0];
+  body.innerHTML = list.length === 0
+    ? '<tr><td colspan="5" class="empty">No workouts yet. Add one on the left.</td></tr>'
+    : list.map(w => `<tr data-id="${w.id}"><td>${w.date}</td><td>${escapeHtml(w.name)}</td><td>${w.sets}</td><td>${w.reps}</td><td>${w.weightKg}</td></tr>`).join("");
+
+  showLastTime(filter, list);
+  selectedWorkoutId = 0;
+}
+
+// Answers "what did I do last time?". The list is newest first, so the first match is the last time.
+function showLastTime(filter, list) {
+  const card = $("lastTimeCard");
+  card.classList.remove("has-result");
+  if (filter === "") {
+    $("lastTime").textContent = "Nothing yet. Search a workout name to see what you did last time.";
+  } else if (list.length === 0) {
+    $("lastTime").textContent = `No workouts found for "${filter}".`;
+  } else {
+    const last = list[0];
+    card.classList.add("has-result");
+    $("lastTime").textContent = `Last time (${last.date}):\n${last.name}\n${last.sets} sets x ${last.reps} reps at ${last.weightKg} kg`;
+  }
+}
+
+// Checks the boxes. Returns a workout, or null after showing a friendly message.
+function readWorkoutFromForm() {
+  const name = $("txtWorkoutName").value.trim();
+  if (name === "") { alert("Please enter a workout name."); return null; }
+
+  const sets = parseWhole($("txtSets").value);
+  if (sets === null || sets <= 0) { alert("Sets must be a whole number greater than 0."); return null; }
+
+  const reps = parseWhole($("txtReps").value);
+  if (reps === null || reps <= 0) { alert("Reps must be a whole number greater than 0."); return null; }
+
+  const weightKg = parseKg($("txtWeight").value);
+  if (weightKg === null || weightKg > 1000) {
+    alert("Weight must be a number from 0 to 1000 kg.\nUse 0 for body-weight exercises like push-ups.");
+    return null;
+  }
+
+  const date = $("dtpWorkoutDate").value;
+  if (date === "") { alert("Please choose a date."); return null; }
+  if (date > today()) { alert("The date cannot be in the future."); return null; }
+
+  return { date, name, sets, reps, weightKg };
+}
+
+// Empties the boxes so a new workout can be typed.
+function clearWorkoutForm() {
+  $("txtWorkoutName").value = "";
+  $("txtSets").value = "";
+  $("txtReps").value = "";
+  $("txtWeight").value = "";
+  $("dtpWorkoutDate").value = today();
+  selectedWorkoutId = 0;
+  document.querySelectorAll("#tblWorkouts tr.selected").forEach(r => r.classList.remove("selected"));
+}
+
+// Add button.
+$("btnAdd").onclick = () => {
+  const workout = readWorkoutFromForm();
+  if (!workout) return;
+  workout.id = nextId(workouts);
+  workouts.push(workout);
+  saveList("fittrack.workouts", workouts);
+  loadWorkouts();
+  clearWorkoutForm();
+};
+
+// Edit button: save the changed boxes over the row that was clicked.
+$("btnEdit").onclick = () => {
+  if (selectedWorkoutId === 0) { alert("Click a workout in the table first, change it on the left, then press Edit."); return; }
+  const workout = readWorkoutFromForm();
+  if (!workout) return;
+  workout.id = selectedWorkoutId;
+  workouts = workouts.map(w => w.id === workout.id ? workout : w);
+  saveList("fittrack.workouts", workouts);
+  loadWorkouts();
+  clearWorkoutForm();
+};
+
+// Delete button: ask "are you sure?" first.
+$("btnDelete").onclick = () => {
+  if (selectedWorkoutId === 0) { alert("Click a workout in the table first, then press Delete."); return; }
+  if (!confirm("Delete the selected workout? This cannot be undone.")) return;
+  workouts = workouts.filter(w => w.id !== selectedWorkoutId);
+  saveList("fittrack.workouts", workouts);
+  loadWorkouts();
+  clearWorkoutForm();
+};
+
+$("btnClear").onclick = clearWorkoutForm;
+$("btnNewWorkout").onclick = () => { clearWorkoutForm(); $("txtWorkoutName").focus(); };
+$("btnSearch").onclick = loadWorkouts;
+$("txtSearch").onkeydown = e => { if (e.key === "Enter") loadWorkouts(); };
+$("btnShowAll").onclick = () => { $("txtSearch").value = ""; loadWorkouts(); };
+
+// Clicking a row copies its values into the boxes so it can be edited or deleted.
+$("tblWorkouts").tBodies[0].onclick = e => {
+  const row = e.target.closest("tr[data-id]");
+  if (!row) return;
+  const w = workouts.find(x => x.id === Number(row.dataset.id));
+  document.querySelectorAll("#tblWorkouts tr.selected").forEach(r => r.classList.remove("selected"));
+  row.classList.add("selected");
+  selectedWorkoutId = w.id;
+  $("txtWorkoutName").value = w.name;
+  $("dtpWorkoutDate").value = w.date;
+  $("txtSets").value = w.sets;
+  $("txtReps").value = w.reps;
+  $("txtWeight").value = w.weightKg;
+};
+
+// ---------- Body weight ----------
+
+// Fills the body-weight table, newest first.
+function loadBodyWeights() {
+  const list = [...bodyWeights].sort(newestFirst);
+  const body = $("tblBodyWeights").tBodies[0];
+  body.innerHTML = list.length === 0
+    ? '<tr><td colspan="2" class="empty">No entries yet. Log your weight on the left.</td></tr>'
+    : list.map(b => `<tr data-id="${b.id}"><td>${b.date}</td><td>${b.weightKg}</td></tr>`).join("");
+  selectedBodyWeightId = 0;
+}
+
+// Add button (body weight).
+$("btnAddBodyWeight").onclick = () => {
+  const weightKg = parseKg($("txtBodyWeight").value);
+  if (weightKg === null || weightKg <= 0 || weightKg > 500) {
+    alert("Body weight must be a number greater than 0 and up to 500 kg."); return;
+  }
+  const date = $("dtpBodyDate").value;
+  if (date === "") { alert("Please choose a date."); return; }
+  if (date > today()) { alert("The date cannot be in the future."); return; }
+
+  bodyWeights.push({ id: nextId(bodyWeights), date, weightKg });
+  saveList("fittrack.bodyWeights", bodyWeights);
+  loadBodyWeights();
+  $("txtBodyWeight").value = "";
+};
+
+// Delete button (body weight).
+$("btnDeleteBodyWeight").onclick = () => {
+  if (selectedBodyWeightId === 0) { alert("Click an entry in the table first, then press Delete."); return; }
+  if (!confirm("Delete the selected body-weight entry? This cannot be undone.")) return;
+  bodyWeights = bodyWeights.filter(b => b.id !== selectedBodyWeightId);
+  saveList("fittrack.bodyWeights", bodyWeights);
+  loadBodyWeights();
+};
+
+// Clicking a body-weight row selects it.
+$("tblBodyWeights").tBodies[0].onclick = e => {
+  const row = e.target.closest("tr[data-id]");
+  if (!row) return;
+  document.querySelectorAll("#tblBodyWeights tr.selected").forEach(r => r.classList.remove("selected"));
+  row.classList.add("selected");
+  selectedBodyWeightId = Number(row.dataset.id);
+};
+
+// ---------- Start ----------
+$("btnShowWorkouts").onclick = () => showView(true);
+$("btnShowBodyWeight").onclick = () => showView(false);
+$("dtpWorkoutDate").value = today();
+$("dtpBodyDate").value = today();
+$("dtpWorkoutDate").max = today();
+$("dtpBodyDate").max = today();
+loadWorkouts();
+loadBodyWeights();
+</script>
+</body>
+</html>
